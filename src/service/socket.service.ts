@@ -52,8 +52,10 @@ let socket: Socket | null = null
 export function getNotificationSocket(): Socket {
   if (!socket) {
     socket = io(`${BASE_URL}/notifications`, {
-      transports: ['websocket', 'polling'],
-      withCredentials: true,
+      // Start with polling so the browser can send the ngrok bypass header.
+      transports: ['polling', 'websocket'],
+      extraHeaders: { 'ngrok-skip-browser-warning': 'true' },
+      withCredentials: false,
       autoConnect: true,
       reconnection: true,
       reconnectionAttempts: 10,

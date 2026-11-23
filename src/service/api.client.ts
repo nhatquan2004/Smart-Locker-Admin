@@ -33,7 +33,11 @@ async function callRefreshToken(refreshToken: string): Promise<{ accessToken: st
   try {
     const res = await fetch(`${BASE_URL}/auth/refresh-token`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      credentials: 'omit',
+      headers: {
+        'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': 'true',
+      },
       body: JSON.stringify({ refreshToken }),
     })
     if (!res.ok) return null
@@ -88,6 +92,7 @@ async function request<T>(
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    'ngrok-skip-browser-warning': 'true',
     ...(options.headers as Record<string, string>),
   }
 
@@ -97,6 +102,9 @@ async function request<T>(
 
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
+    // Auth is sent as a Bearer token; this API does not use cross-site cookies.
+    // Omitting credentials allows the public BE's Access-Control-Allow-Origin: * policy.
+    credentials: 'omit',
     headers,
   })
 

@@ -82,40 +82,94 @@ export function AdminLayout() {
     {
       title: t("nav.sectionOverview"),
       items: [
-        { label: t("nav.dashboard"), icon: <LayoutDashboard className="w-[18px] h-[18px]" />, to: "/dashboard" },
+        {
+          label: t("nav.dashboard"),
+          icon: <LayoutDashboard className="w-[18px] h-[18px]" />,
+          to: "/dashboard",
+        },
       ],
     },
     {
       title: t("nav.sectionManage"),
       items: [
         ...(isSuperAdmin
-          ? [{ label: t("nav.organizations"), icon: <Building2 className="w-[18px] h-[18px]" />, to: "/organizations" }]
+          ? [
+              {
+                label: t("nav.organizations"),
+                icon: <Building2 className="w-[18px] h-[18px]" />,
+                to: "/organizations",
+              },
+            ]
           : []),
-        { label: t("nav.lockers"), icon: <Boxes className="w-[18px] h-[18px]" />, to: "/lockers" },
+        {
+          label: t("nav.lockers"),
+          icon: <Boxes className="w-[18px] h-[18px]" />,
+          to: "/lockers",
+        },
         // Vị trí thuộc về tòa nhà do Super Admin thiết lập, Ban quản lý không cần bản đồ
         ...(isSuperAdmin
-          ? [{ label: t("nav.lockerMap"), icon: <MapPin className="w-[18px] h-[18px]" />, to: "/locker-map" }]
+          ? [
+              {
+                label: t("nav.lockerMap"),
+                icon: <MapPin className="w-[18px] h-[18px]" />,
+                to: "/locker-map",
+              },
+            ]
           : []),
-        { label: t("nav.users"), icon: <Users className="w-[18px] h-[18px]" />, to: "/users" },
+        {
+          label: t("nav.users"),
+          icon: <Users className="w-[18px] h-[18px]" />,
+          to: "/users",
+        },
         // Bưu kiện thuộc nghiệp vụ của từng tòa nhà, Super Admin không xử lý
         ...(isBuildingAdmin
-          ? [{ label: t("nav.shipments"), icon: <PackageCheck className="w-[18px] h-[18px]" />, to: "/shipments" }]
+          ? [
+              {
+                label: t("nav.shipments"),
+                icon: <PackageCheck className="w-[18px] h-[18px]" />,
+                to: "/shipments",
+              },
+            ]
           : []),
-        { label: t("nav.issues"), icon: <ShieldAlert className="w-[18px] h-[18px]" />, to: "/issues" },
+        {
+          label: t("nav.issues"),
+          icon: <ShieldAlert className="w-[18px] h-[18px]" />,
+          to: "/issues",
+        },
       ],
     },
     {
       title: t("nav.sectionSystem"),
       items: [
-        { label: t("nav.notifications"), icon: <Bell className="w-[18px] h-[18px]" />, to: "/notifications" },
-        { label: t("nav.activities"), icon: <Activity className="w-[18px] h-[18px]" />, to: "/activities" },
+        {
+          label: t("nav.notifications"),
+          icon: <Bell className="w-[18px] h-[18px]" />,
+          to: "/notifications",
+        },
+        {
+          label: t("nav.activities"),
+          icon: <Activity className="w-[18px] h-[18px]" />,
+          to: "/activities",
+        },
         // Chỉ Ban quản lý có API đọc/sửa tài khoản nhận tiền và biểu phí của tòa mình
         ...(isBuildingAdmin
-          ? [{ label: t("nav.paymentSettings"), icon: <Wallet className="w-[18px] h-[18px]" />, to: "/payment-settings" }]
+          ? [
+              {
+                label: t("nav.paymentSettings"),
+                icon: <Wallet className="w-[18px] h-[18px]" />,
+                to: "/payment-settings",
+              },
+            ]
           : []),
         // Trang này chỉ Super Admin vào được
         ...(isSuperAdmin
-          ? [{ label: t("nav.settings"), icon: <Settings className="w-[18px] h-[18px]" />, to: "/settings" }]
+          ? [
+              {
+                label: t("nav.settings"),
+                icon: <Settings className="w-[18px] h-[18px]" />,
+                to: "/settings",
+              },
+            ]
           : []),
       ],
     },
@@ -148,13 +202,21 @@ export function AdminLayout() {
             className="lg:hidden flex items-center justify-center w-10 h-10 -ml-1 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
             aria-label={t("layout.toggleMenu")}
           >
-            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {isMobileMenuOpen ? (
+              <X className="w-5 h-5" />
+            ) : (
+              <Menu className="w-5 h-5" />
+            )}
           </button>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <img src={lockerLogo} alt="" className="w-9 h-9 rounded-xl object-cover shrink-0" />
+            <img
+              src={lockerLogo}
+              alt=""
+              className="w-9 h-9 rounded-xl object-cover shrink-0"
+            />
             <span className="hidden sm:block text-[16px] font-bold tracking-tight whitespace-nowrap text-slate-900 dark:text-white">
-              Smart Locker
+              PARCELYN
             </span>
           </div>
 
@@ -162,13 +224,21 @@ export function AdminLayout() {
           <div className="hidden md:flex items-center gap-3 pl-3 ml-1 border-l border-slate-200 dark:border-slate-700 min-w-0">
             <div className="min-w-0 leading-tight">
               <p className="text-[10.5px] font-semibold uppercase tracking-wide text-sky-600 dark:text-sky-400">
-                {isSuperAdmin ? t("role.super_admin") : t("layout.roleBuilding")}
+                {isSuperAdmin
+                  ? t("role.super_admin")
+                  : t("layout.roleBuilding")}
               </p>
               <p
                 className="truncate max-w-[200px] xl:max-w-[320px] text-[13px] font-semibold text-slate-800 dark:text-slate-100"
-                title={isSuperAdmin ? t("nav.superAdminSystem") : (buildingName ?? user?.orgName)}
+                title={
+                  isSuperAdmin
+                    ? t("nav.superAdminSystem")
+                    : (buildingName ?? user?.orgName)
+                }
               >
-                {isSuperAdmin ? t("layout.scopeAll") : (buildingName ?? user?.orgName)}
+                {isSuperAdmin
+                  ? t("layout.scopeAll")
+                  : (buildingName ?? user?.orgName)}
               </p>
             </div>
           </div>
@@ -185,11 +255,17 @@ export function AdminLayout() {
               title={t("layout.broadcastTooltip")}
             >
               <Megaphone className="w-4 h-4" />
-              <span className="hidden sm:inline">{t("layout.broadcastShort")}</span>
+              <span className="hidden sm:inline">
+                {t("layout.broadcastShort")}
+              </span>
             </button>
           )}
 
-          <div className="hidden sm:flex h-9 items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 text-[12px] font-bold shrink-0" role="group" aria-label={t("nav.langTooltip")}>
+          <div
+            className="hidden sm:flex h-9 items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 text-[12px] font-bold shrink-0"
+            role="group"
+            aria-label={t("nav.langTooltip")}
+          >
             {(["vi", "en"] as const).map((code) => (
               <button
                 key={code}
@@ -213,7 +289,11 @@ export function AdminLayout() {
             title={isDarkMode ? t("layout.toLight") : t("layout.toDark")}
             aria-label={isDarkMode ? t("layout.toLight") : t("layout.toDark")}
           >
-            {isDarkMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            {isDarkMode ? (
+              <Moon className="w-4 h-4" />
+            ) : (
+              <Sun className="w-4 h-4" />
+            )}
           </button>
 
           {/* Chuông thông báo: hiện với cả Ban quản lý và Super Admin */}
@@ -223,17 +303,17 @@ export function AdminLayout() {
 
       {/* ── BODY CONTAINER: FIXED LEFT SIDEBAR + SCROLLABLE RIGHT MAIN ── */}
       <div className="flex flex-1 h-[calc(100vh-64px)] overflow-hidden relative">
-
         {/* ── FIXED LEFT SIDEBAR ── */}
         <aside
           className={[
             "sidebar-nav fixed lg:static top-16 bottom-0 left-0 h-[calc(100vh-64px)] lg:h-full z-[1000] lg:z-auto w-[250px] shrink-0 p-3",
             "flex flex-col transition-transform duration-200 ease-in-out bg-slate-50/80 dark:bg-slate-900/80 lg:bg-transparent",
-            isMobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+            isMobileMenuOpen
+              ? "translate-x-0"
+              : "-translate-x-full lg:translate-x-0",
           ].join(" ")}
         >
           <div className="flex flex-col h-full p-3.5 rounded-2xl border shadow-sm backdrop-blur-md overflow-hidden">
-
             {/* Grouped Nav Links (Scrollable Nav List) */}
             <nav className="flex flex-col gap-4 overflow-y-auto flex-1 pr-1 custom-scrollbar">
               {navGroups.map((group) => (
@@ -247,12 +327,14 @@ export function AdminLayout() {
                         key={item.to}
                         to={item.to}
                         onClick={closeMobileMenu}
-                        className={({ isActive }) => [
-                          "relative flex items-center gap-3 px-3.5 h-[38px] rounded-xl text-[13px] font-medium transition-all duration-200 overflow-hidden",
-                          isActive
-                            ? "bg-gradient-to-r from-sky-500/20 via-sky-500/10 to-transparent dark:from-sky-500/25 dark:via-sky-500/10 dark:to-transparent text-sky-700 dark:text-sky-300 font-bold shadow-2xs"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-gradient-to-r hover:from-sky-500/10 hover:via-sky-500/5 hover:to-transparent",
-                        ].join(" ")}
+                        className={({ isActive }) =>
+                          [
+                            "relative flex items-center gap-3 px-3.5 h-[38px] rounded-xl text-[13px] font-medium transition-all duration-200 overflow-hidden",
+                            isActive
+                              ? "bg-gradient-to-r from-sky-500/20 via-sky-500/10 to-transparent dark:from-sky-500/25 dark:via-sky-500/10 dark:to-transparent text-sky-700 dark:text-sky-300 font-bold shadow-2xs"
+                              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-gradient-to-r hover:from-sky-500/10 hover:via-sky-500/5 hover:to-transparent",
+                          ].join(" ")
+                        }
                       >
                         {({ isActive }) => (
                           <>
@@ -260,7 +342,9 @@ export function AdminLayout() {
                             {isActive && (
                               <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-sky-600 dark:bg-sky-400 shadow-sm" />
                             )}
-                            <span className={`shrink-0 transition-colors ${isActive ? "text-sky-600 dark:text-sky-400" : "text-slate-400 dark:text-slate-500"}`}>
+                            <span
+                              className={`shrink-0 transition-colors ${isActive ? "text-sky-600 dark:text-sky-400" : "text-slate-400 dark:text-slate-500"}`}
+                            >
                               {item.icon}
                             </span>
                             <span className="truncate">{item.label}</span>
@@ -280,11 +364,23 @@ export function AdminLayout() {
                   {getInitials(user?.fullName)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-bold truncate text-slate-900 dark:text-white" title={user?.fullName ?? "Super Admin"}>
+                  <p
+                    className="text-[12px] font-bold truncate text-slate-900 dark:text-white"
+                    title={user?.fullName ?? "Super Admin"}
+                  >
                     {user?.fullName ?? "Super Admin"}
                   </p>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate" title={isSuperAdmin ? "Global System" : (buildingName ?? user?.orgName ?? "")}>
-                    {isSuperAdmin ? "Global System" : (buildingName ?? user?.orgName ?? "—")}
+                  <p
+                    className="text-[10px] text-slate-500 dark:text-slate-400 truncate"
+                    title={
+                      isSuperAdmin
+                        ? "Global System"
+                        : (buildingName ?? user?.orgName ?? "")
+                    }
+                  >
+                    {isSuperAdmin
+                      ? "Global System"
+                      : (buildingName ?? user?.orgName ?? "—")}
                   </p>
                 </div>
               </div>
