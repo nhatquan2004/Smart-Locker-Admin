@@ -1,4 +1,5 @@
 import { io, Socket } from 'socket.io-client'
+import { getStoredTokens } from './api.client'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
 
@@ -37,7 +38,6 @@ export type TPackageNewEvent = {
     boxNumber: number
     lockerName: string
     lockerCode: string
-    pinCode: string
     carrierName: string
     droppedOffAt: string
   }
@@ -56,6 +56,11 @@ export function getNotificationSocket(): Socket {
       transports: ['polling', 'websocket'],
       extraHeaders: { 'ngrok-skip-browser-warning': 'true' },
       withCredentials: false,
+      // Gửi access token mới nhất mỗi lần bắt tay (đọc từ localStorage vì api.client cập nhật token tại đó khi refresh)
+      auth: (cb) => {
+        const { accessToken } = getStoredTokens()
+        cb(accessToken ? { token: accessToken } : {})
+      },
       autoConnect: true,
       reconnection: true,
       reconnectionAttempts: 10,
