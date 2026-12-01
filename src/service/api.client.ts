@@ -14,7 +14,7 @@ import { tNow } from '../i18n/translate'
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
 
 // Helpers để đọc/ghi tokens từ localStorage (ngoài Zustand để tránh circular import)
-function getStoredTokens(): { accessToken: string | null; refreshToken: string | null } {
+export function getStoredTokens(): { accessToken: string | null; refreshToken: string | null } {
   try {
     const raw = localStorage.getItem('smart-locker-admin-auth')
     if (!raw) return { accessToken: null, refreshToken: null }
