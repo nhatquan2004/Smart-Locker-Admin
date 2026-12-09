@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useActivityLogStream } from './useActivityLogStream'
 import { getActivities, getActivityStats } from '../../service/activity.service'
 import { getOrganizations } from '../../service/organization.service'
 import { useAuthStore } from '../../store/useAuthStore'
@@ -108,6 +109,13 @@ export function ActivitiesPage() {
   const page = pageState.key === filterKey ? pageState.page : 1
   const setPage = (next: number) => setPageState({ key: filterKey, page: next })
 
+  // Có nhật ký mới thì tải lại danh sách và thống kê, chỉ khi đang xem trang 1 để không làm xô lệch trang người dùng đang đọc
+  const isLive = useActivityLogStream(
+    useCallback(() => {
+      if (page === 1) setReloadKey((n) => n + 1)
+    }, [page]),
+  )
+
   useEffect(() => {
     const timer = window.setTimeout(() => setSearch(searchInput.trim()), 350)
     return () => window.clearTimeout(timer)
@@ -188,7 +196,8 @@ export function ActivitiesPage() {
 
         <div className="flex items-center gap-3 shrink-0 w-full md:w-auto">
           <div className="stat-pill flex items-center gap-2 px-3.5 py-2 rounded-xl border text-[11px] font-mono font-bold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            {/* Chấm nhấp nháy xanh chỉ khi đang nhận nhật ký trực tiếp qua socket, mất kết nối thì chuyển xám đứng yên */}
+            <span className={`w-2 h-2 rounded-full ${isLive ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
             <span>{t('act.streamActive')}</span>
           </div>
 
