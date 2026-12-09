@@ -44,6 +44,15 @@ export type TPackageNewEvent = {
   timestamp: string
 }
 
+export type TActivityLogNewEvent = {
+  id: string
+  buildingId?: string
+  category: string
+  status: string
+  createdAt: string
+  timestamp: number
+}
+
 let socket: Socket | null = null
 
 /**
@@ -103,6 +112,20 @@ export function joinBuildingRoom(buildingId: string) {
 export function leaveBuildingRoom(buildingId: string) {
   if (socket && socket.connected) {
     socket.emit('leave_building', { buildingId })
+  }
+}
+
+// Vào phòng nhật ký thao tác (server tự chọn phòng theo token) và tự vào lại mỗi lần socket kết nối lại; trả về hàm rời phòng
+export function subscribeActivityLogRoom(): () => void {
+  const s = getNotificationSocket()
+  const join = () => s.emit('join_activity_logs')
+
+  if (s.connected) join()
+  s.on('connect', join)
+
+  return () => {
+    s.off('connect', join)
+    if (s.connected) s.emit('leave_activity_logs')
   }
 }
 
