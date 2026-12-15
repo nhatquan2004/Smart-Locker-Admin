@@ -45,6 +45,21 @@ const boxStatusMap: Record<TApiBox['status'], TCompartmentStatus> = {
   MAINTENANCE: 'maintenance',
 }
 
+// Dựng trạng thái cảm biến của một ngăn từ trạng thái cửa và cảm biến hàng
+export function toHardwareState(
+  doorStatus: 'OPEN' | 'CLOSED',
+  hasItem: boolean,
+  signal: string,
+): TCompartment['hardwareState'] {
+  return {
+    relayLock: doorStatus === 'OPEN' ? 'UNLOCKED' : 'LOCKED',
+    irObjectSensor: hasItem ? 'PARCEL_PRESENT' : 'EMPTY',
+    doorSwitch: doorStatus === 'OPEN' ? 'DOOR_OPEN' : 'DOOR_CLOSED',
+    voltage: '—',
+    lastSignalAt: signal,
+  }
+}
+
 function mapBox(box: TApiBox, signal: string): TCompartment {
   const pkg = box.currentPackage
   return {
@@ -62,13 +77,7 @@ function mapBox(box: TApiBox, signal: string): TCompartment {
     size: box.size.toLowerCase() as TCompartment['size'],
     status: boxStatusMap[box.status] ?? 'available',
     // Server chỉ có trạng thái cửa và có hàng hay không, các cảm biến khác chưa có
-    hardwareState: {
-      relayLock: box.doorStatus === 'OPEN' ? 'UNLOCKED' : 'LOCKED',
-      irObjectSensor: box.hasItem ? 'PARCEL_PRESENT' : 'EMPTY',
-      doorSwitch: box.doorStatus === 'OPEN' ? 'DOOR_OPEN' : 'DOOR_CLOSED',
-      voltage: '—',
-      lastSignalAt: signal,
-    },
+    hardwareState: toHardwareState(box.doorStatus, box.hasItem, signal),
   }
 }
 

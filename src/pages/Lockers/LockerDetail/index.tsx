@@ -8,6 +8,8 @@ import type { TranslationKey } from '../../../i18n/translations'
 import { useToast } from '../../../context/ToastContext'
 import { useAuthStore } from '../../../store/useAuthStore'
 import { AlertTriangle, CheckCircle2, Lock, Wrench, X } from 'lucide-react'
+import { useLockerLiveStatus } from './useLockerLiveStatus'
+import type { TUnlockPhase } from './useLockerLiveStatus'
 
 // Server yêu cầu lý do từ 5 đến 200 ký tự khi mở khóa hoặc đổi trạng thái ngăn
 const REASON_MIN = 5
@@ -19,6 +21,22 @@ const sizeKeys: Record<string, TranslationKey> = {
   large: 'ld.size.large',
 }
 
+// Nội dung và màu thông báo theo từng giai đoạn của lệnh mở khóa từ xa
+const unlockBanner: Record<TUnlockPhase, { textKey: TranslationKey; className: string }> = {
+  waiting: {
+    textKey: 'ld.unlockWaiting',
+    className: 'bg-sky-50 dark:bg-sky-950/40 border-sky-300 dark:border-sky-800 text-sky-800 dark:text-sky-300',
+  },
+  confirmed: {
+    textKey: 'ld.unlockConfirmed',
+    className: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300',
+  },
+  timeout: {
+    textKey: 'ld.unlockNoConfirm',
+    className: 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300',
+  },
+}
+
 export function LockerDetailPage() {
   const navigate = useNavigate()
   const { lockerId } = useParams()
@@ -28,9 +46,12 @@ export function LockerDetailPage() {
   const isSuperAdmin = useAuthStore((state) => state.user?.role === 'super_admin')
 
   const [station, setStation] = useState<TLockerStation | null>(null)
-  const [selectedCompartment, setSelectedCompartment] = useState<TCompartment | null>(null)
-  const [unlockMessage, setUnlockMessage] = useState('')
+  // Lưu id ngăn đang chọn để dữ liệu cảm biến cập nhật theo thời gian thực luôn hiển thị đúng ở khung chi tiết
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const selectedCompartment: TCompartment | null =
+    station?.compartments.find((c) => c.id === selectedId) ?? null
   const [isUnlocking, setIsUnlocking] = useState(false)
+  const { unlockState, setUnlockState } = useLockerLiveStatus(station?.code, setStation)
 
   // Confirmation Modal State for Remote Unlock
   const [showUnlockModal, setShowUnlockModal] = useState(false)
@@ -54,7 +75,7 @@ export function LockerDetailPage() {
         if (res) {
           setStation(res)
           if (res.compartments.length > 0) {
-            setSelectedCompartment(res.compartments[0])
+            setSelectedId(res.compartments[0].id)
           }
         } else {
           setNotFound(true)
@@ -68,9 +89,8 @@ export function LockerDetailPage() {
     const fresh = await getLockerStationById(lockerId ?? '')
     if (!fresh) return
     setStation(fresh)
-    setSelectedCompartment(
-      fresh.compartments.find((c) => c.boxNumber === boxNumber) ?? fresh.compartments[0] ?? null,
-    )
+    const target = fresh.compartments.find((c) => c.boxNumber === boxNumber) ?? fresh.compartments[0]
+    setSelectedId(target?.id ?? null)
   }
 
   function handleOpenUnlockModal() {
@@ -80,25 +100,35 @@ export function LockerDetailPage() {
 
   async function handleConfirmRemoteUnlock() {
     if (!station || !selectedCompartment?.boxNumber || unlockReason.trim().length < REASON_MIN) return
-    const compCode = selectedCompartment.code
+    const { boxNumber, code: compCode } = selectedCompartment
     const reason = unlockReason.trim()
 
     setIsUnlocking(true)
     setShowUnlockModal(false)
-    setUnlockMessage('')
+    // Đặt trạng thái chờ trước khi gọi API vì tủ có thể xác nhận nhanh hơn cả phản hồi HTTP
+    setUnlockState({ boxNumber, code: compCode, reason, phase: 'waiting' })
 
     try {
-      await unlockBox(station.code, selectedCompartment.boxNumber, reason)
-      setUnlockMessage(t('ld.unlockSent', { code: compCode }))
-      toast.success(t('ld.unlockedToast', { code: compCode, reason }))
-      window.setTimeout(() => setUnlockMessage(''), 4000)
+      await unlockBox(station.code, boxNumber, reason)
     } catch (err) {
       // Trạm ngoại tuyến, vừa mở gần đây hoặc không gửi được lệnh: hiển thị đúng lý do từ server
+      setUnlockState(null)
       toast.error(t('ld.unlockFailed', { message: err instanceof Error ? err.message : '' }))
     } finally {
       setIsUnlocking(false)
     }
   }
+
+  // Báo kết quả bằng toast khi tủ xác nhận mở khóa hoặc hết thời gian chờ mà chưa có xác nhận
+  useEffect(() => {
+    if (unlockState?.phase === 'confirmed') {
+      toast.success(t('ld.unlockedToast', { code: unlockState.code, reason: unlockState.reason }))
+    } else if (unlockState?.phase === 'timeout') {
+      toast.warning(t('ld.unlockNoConfirm', { code: unlockState.code }))
+    }
+    // Chỉ chạy khi giai đoạn đổi, tránh lặp toast mỗi lần giao diện render lại
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unlockState?.phase])
 
   function handleOpenMaintenanceModal() {
     setMaintenanceReason('')
@@ -251,7 +281,7 @@ export function LockerDetailPage() {
                     <button
                       key={comp.id}
                       type="button"
-                      onClick={() => setSelectedCompartment(comp)}
+                      onClick={() => setSelectedId(comp.id)}
                       className={[
                         "flex flex-col items-center justify-between p-4 rounded-xl border-2 transition-all cursor-pointer relative overflow-hidden select-none",
                         comp.size === 'large' ? "min-h-[140px]" : comp.size === 'medium' ? "min-h-[110px]" : "min-h-[90px]",
@@ -307,9 +337,9 @@ export function LockerDetailPage() {
                 </span>
               </div>
 
-              {unlockMessage && (
-                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[12px] font-bold leading-relaxed animate-fade-in">
-                  {unlockMessage}
+              {unlockState && (
+                <div className={`p-3 rounded-xl border text-[12px] font-bold leading-relaxed animate-fade-in ${unlockBanner[unlockState.phase].className}`}>
+                  {t(unlockBanner[unlockState.phase].textKey, { code: unlockState.code })}
                 </div>
               )}
 
