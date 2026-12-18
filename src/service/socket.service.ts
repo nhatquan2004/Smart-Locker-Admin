@@ -53,6 +53,17 @@ export type TActivityLogNewEvent = {
   timestamp: number
 }
 
+// Sự kiện cảm biến phần cứng: bản tin cấp ngăn có boxNumber > 0 kèm cửa và hàng, bản tin nhịp tim cấp trạm có boxNumber = 0 kèm danh sách ngăn
+export type THardwareStatusEvent = {
+  lockerCode: string
+  boxNumber: number
+  event: string
+  doorStatus?: 'OPEN' | 'CLOSED'
+  hasItem?: boolean
+  boxes?: { boxNumber: number; doorStatus: 'OPEN' | 'CLOSED'; hasItem: boolean }[]
+  timestamp: number
+}
+
 let socket: Socket | null = null
 
 /**
@@ -126,6 +137,28 @@ export function subscribeActivityLogRoom(): () => void {
   return () => {
     s.off('connect', join)
     if (s.connected) s.emit('leave_activity_logs')
+  }
+}
+
+// Vào phòng của một trạm tủ để nhận trạng thái cảm biến theo thời gian thực, tự vào lại mỗi lần socket kết nối lại; trả về hàm rời phòng
+export function subscribeLockerHardware(
+  lockerCode: string,
+  onStatus: (event: THardwareStatusEvent) => void,
+): () => void {
+  const s = getNotificationSocket()
+  const join = () => s.emit('join_locker', { lockerCode })
+  const handle = (event: THardwareStatusEvent) => {
+    if (event.lockerCode?.toUpperCase() === lockerCode.toUpperCase()) onStatus(event)
+  }
+
+  if (s.connected) join()
+  s.on('connect', join)
+  s.on('HARDWARE_STATUS', handle)
+
+  return () => {
+    s.off('connect', join)
+    s.off('HARDWARE_STATUS', handle)
+    if (s.connected) s.emit('leave_locker', { lockerCode })
   }
 }
 
