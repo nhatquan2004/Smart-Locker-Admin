@@ -36,6 +36,9 @@ export default defineLocale(
 
     // Trang chi tiết trạm tủ
     'ld.rackView': 'Sơ đồ tủ tương tác',
+    'ld.legendAvailable': 'Trống',
+    'ld.legendOccupied': 'Có hàng',
+    'ld.legendMaintenance': 'Bảo trì',
     'ld.masterPanel': 'BẢNG ĐIỀU KHIỂN CHÍNH',
     'ld.inspector': 'Kiểm tra ngăn tủ',
     'ld.sizeLabel': 'Cỡ: {size}',
@@ -226,6 +229,9 @@ export default defineLocale(
     'lk.badge.maintenance': 'Maintenance',
 
     'ld.rackView': 'Interactive Rack View',
+    'ld.legendAvailable': 'Available',
+    'ld.legendOccupied': 'In use',
+    'ld.legendMaintenance': 'Maintenance',
     'ld.masterPanel': 'MASTER CONTROL PANEL',
     'ld.inspector': 'Compartment Inspector',
     'ld.sizeLabel': 'Size: {size}',

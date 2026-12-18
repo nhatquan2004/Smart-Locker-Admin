@@ -206,7 +206,7 @@ export function LockerDetailPage() {
         {/* Left Col: Interactive Physical Cabinet Rack Simulation (7 cols) */}
         <div className="lg:col-span-7 flex flex-col gap-4">
           <div className="setting-card-custom p-6 rounded-2xl shadow-xs flex flex-col gap-5 border">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="flex flex-col items-start gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
                 <span className="text-[10px] font-mono font-bold text-sky-600 dark:text-sky-400 uppercase bg-sky-50 dark:bg-sky-950/60 px-2.5 py-0.5 rounded-full border border-sky-200 dark:border-sky-800">
                   {t('ld.rackView')}
@@ -215,18 +215,18 @@ export function LockerDetailPage() {
               </div>
 
               {/* Status Legend */}
-              <div className="flex items-center gap-3 text-[11px] font-mono font-bold text-slate-700 dark:text-slate-200">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-md bg-emerald-500 shrink-0 shadow-2xs" />
-                  <span>{t('lockers.statusAvailable')}</span>
+              <div className="grid w-full grid-cols-3 gap-2 text-[11.5px] font-semibold text-slate-600 dark:text-slate-300">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" />
+                  <span>{t('ld.legendAvailable')}</span>
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-md bg-sky-500 shrink-0 shadow-2xs" />
-                  <span>{t('lockers.statusOccupied')}</span>
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-sky-500" />
+                  <span>{t('ld.legendOccupied')}</span>
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-md bg-red-500 shrink-0 shadow-2xs" />
-                  <span>{t('lockers.statusMaintenance')}</span>
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500" />
+                  <span>{t('ld.legendMaintenance')}</span>
                 </span>
               </div>
             </div>
